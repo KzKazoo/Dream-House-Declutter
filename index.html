@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="theme-color" content="#6d4c41">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dream House Declutter</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f7f4ef;color:#2d2926}
+header{padding:28px 20px 20px;background:#fff;position:sticky;top:0;z-index:2;border-bottom:1px solid #e7e0d7}
+h1{margin:0;font-size:28px} .sub{color:#746b64;margin-top:5px} .wrap{max-width:720px;margin:auto;padding:18px 16px 80px}
+.card{background:white;border:1px solid #e8e0d7;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #00000008}
+.progress{height:12px;background:#e9e2da;border-radius:99px;overflow:hidden;margin:12px 0} #bar{height:100%;width:0;background:#6d4c41;transition:.25s}
+.stats{display:flex;gap:10px;flex-wrap:wrap} .stat{flex:1;min-width:100px;background:#f3eee8;border-radius:14px;padding:12px;text-align:center} .num{font-size:24px;font-weight:800}
+button{border:0;border-radius:14px;padding:12px 15px;font-size:15px;font-weight:700;background:#6d4c41;color:#fff;cursor:pointer} button.alt{background:#eee7df;color:#403a35} button.danger{background:#f3dfdc;color:#8a3328}
+.controls{display:flex;gap:8px;flex-wrap:wrap} .mission{font-size:20px;font-weight:750;margin:10px 0 14px} .small{font-size:13px;color:#766e68}
+h2{font-size:17px;margin:4px 0 12px} .task{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-top:1px solid #eee8e2} .task:first-child{border-top:0}
+input{width:21px;height:21px;accent-color:#6d4c41;flex:0 0 auto} .done{text-decoration:line-through;color:#9a928c}
+details{background:white;border:1px solid #e8e0d7;border-radius:16px;margin:10px 0;padding:0 14px} summary{padding:15px 2px;font-weight:800;cursor:pointer;list-style:none} summary::-webkit-details-marker{display:none}
+footer{text-align:center;color:#887f78;font-size:12px;margin-top:25px}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding:0 16px"><h1>🏠 Dream House Declutter</h1><div class="sub">Tiny wins. Less stuff. Easier future move.</div>
+<div class="progress"><div id="bar"></div></div><div id="pct" class="small">0% complete</div></div></header>
+<main class="wrap">
+<div class="card">
+<div class="small">WHAT DO YOU HAVE IN THE TANK?</div>
+<div class="controls">
+<button onclick="pickTime(5)">⚡ 5 MIN</button>
+<button onclick="pickTime(10)">🧹 10 MIN</button>
+<button onclick="pickTime(20)">🚀 20 MIN</button>
+<button onclick="pickTime(30)">🔥 30 MIN</button>
+<button class="alt" onclick="pickTime(0)">😵 ZERO MOTIVATION</button>
+</div>
+<div class="small" style="margin-top:14px">TODAY'S MISSION</div>
+<div id="mission" class="mission"></div>
+<div class="controls"><button onclick="randomMission()">🎲 Give me another</button><button class="alt" onclick="markMission()">✓ I did it!</button></div>
+</div>
+<div class="card"><div class="stats"><div class="stat"><div id="done" class="num">0</div>done</div><div class="stat"><div id="left" class="num">0</div>left</div><div class="stat"><div id="bags" class="num">0</div>bags</div></div><p class="small">Your only job is to make the number go up. Stop when you get your win.</p></div>
+<div id="celebrate" style="display:none;position:fixed;inset:0;z-index:10;pointer-events:none;text-align:center;padding-top:28vh;font-size:42px;font-weight:900">🎉🎉🎉<div style="font-size:25px;margin-top:10px">YOU GOT A WIN!</div></div>
+<div class="card"><h2>⭐ ADHD Bonus Blitz</h2><div id="blitz"></div></div>
+<div id="weeks"></div>
+<div class="card"><h2>Moving Rule</h2><p style="margin-bottom:0">Ask: <b>“If we were moving next month, would I pay someone to put this in a box and move it?”</b> If not, it probably doesn't deserve dream-house space.</p></div>
+<div class="controls"><button class="danger" onclick="resetAll()">Reset all checkmarks</button></div>
+<footer>Progress is saved on this device automatically.</footer>
+</main>
+<script>
+const tasks=[{"cat": "Level 1 \u2014 Easy Wins", "text": "Throw away 10 obvious pieces of trash"}, {"cat": "Level 1 \u2014 Easy Wins", "text": "Find 10 things that are broken"}, {"cat": "Level 1 \u2014 Easy Wins", "text": "Find 10 things you don't like"}, {"cat": "Level 1 \u2014 Easy Wins", "text": "Find 10 things you haven't used in a year"}, {"cat": "Level 1 \u2014 Easy Wins", "text": "Clean out ONE junk drawer"}, {"cat": "Level 1 \u2014 Easy Wins", "text": "Throw away expired food from ONE shelf"}, {"cat": "Level 1 \u2014 Easy Wins", "text": "Throw away expired medications/products"}, {"cat": "Level 1 \u2014 Easy Wins", "text": "Find 10 duplicate items"}, {"cat": "Level 1 \u2014 Easy Wins", "text": "Find 10 things that belong somewhere else"}, {"cat": "Level 1 \u2014 Easy Wins", "text": "Fill one grocery bag with donations"}, {"cat": "Week 1 \u2014 Visible House", "text": "Declutter the entry: shoes, coats, bags, umbrellas and random junk"}, {"cat": "Week 1 \u2014 Visible House", "text": "Clear ONE living-room counter or surface"}, {"cat": "Week 1 \u2014 Visible House", "text": "Do a 15-minute living-room reset: trash, toys, paperwork and random objects"}, {"cat": "Week 1 \u2014 Visible House", "text": "Declutter under/between the couch and chairs"}, {"cat": "Week 1 \u2014 Visible House", "text": "Clear ONE kitchen counter"}, {"cat": "Week 1 \u2014 Visible House", "text": "Declutter the kitchen junk drawer"}, {"cat": "Week 1 \u2014 Visible House", "text": "Clear the refrigerator door"}, {"cat": "Week 1 \u2014 Visible House", "text": "Declutter ONE pantry shelf"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter your underwear drawer"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter your sock drawer"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter pajamas"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter workout clothes"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter T-shirts"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter jeans"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter leggings"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter sweatshirts"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter your 'maybe someday' clothes"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter husband's T-shirts"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter husband's work clothes"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter kids' outgrown clothes"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter kids' shoes"}, {"cat": "Week 2 \u2014 Clothes", "text": "Declutter kids' jackets"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Declutter broken toys"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Remove toys missing pieces"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Remove tiny random toys"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Declutter stuffed animals"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Declutter old school projects"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Declutter old artwork"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Declutter outgrown books"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Declutter duplicate toys"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Declutter dress-up clothes"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Declutter puzzles"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Declutter board games"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Declutter craft supplies"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Declutter outdoor toys"}, {"cat": "Week 3 \u2014 Kids' Stuff", "text": "Declutter backpacks and water bottles"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter water bottles"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter travel mugs"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter coffee cups"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter Tupperware lids"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter Tupperware containers"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter food-storage containers"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter baking pans"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter cookie sheets"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter serving dishes"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter mixing bowls"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter cooking utensils"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter gadgets"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter small appliances"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter plastic cups"}, {"cat": "Week 4 \u2014 Kitchen", "text": "Declutter kids' dishes"}, {"cat": "Week 5 \u2014 Bathrooms", "text": "Declutter expired makeup"}, {"cat": "Week 5 \u2014 Bathrooms", "text": "Declutter makeup you don't like"}, {"cat": "Week 5 \u2014 Bathrooms", "text": "Declutter nearly-empty products nobody uses"}, {"cat": "Week 5 \u2014 Bathrooms", "text": "Declutter old hair products"}, {"cat": "Week 5 \u2014 Bathrooms", "text": "Declutter old lotions"}, {"cat": "Week 5 \u2014 Bathrooms", "text": "Declutter hotel toiletries and samples"}, {"cat": "Week 5 \u2014 Bathrooms", "text": "Declutter hair accessories"}, {"cat": "Week 5 \u2014 Bathrooms", "text": "Declutter towels nobody likes"}, {"cat": "Week 5 \u2014 Bathrooms", "text": "Declutter cleaning products"}, {"cat": "Week 5 \u2014 Bathrooms", "text": "Do a Beauty Product Graveyard purge"}, {"cat": "Week 6 \u2014 Paper", "text": "Recycle junk mail"}, {"cat": "Week 6 \u2014 Paper", "text": "Shred/recycle old receipts"}, {"cat": "Week 6 \u2014 Paper", "text": "Remove old manuals for things you no longer own"}, {"cat": "Week 6 \u2014 Paper", "text": "Declutter old school papers"}, {"cat": "Week 6 \u2014 Paper", "text": "Declutter kids' artwork"}, {"cat": "Week 6 \u2014 Paper", "text": "Declutter old bills"}, {"cat": "Week 6 \u2014 Paper", "text": "Recycle coupons and flyers"}, {"cat": "Week 6 \u2014 Paper", "text": "Declutter random notes"}, {"cat": "Week 6 \u2014 Paper", "text": "Recycle old calendars"}, {"cat": "Week 6 \u2014 Paper", "text": "Remove old takeout menus"}, {"cat": "Week 7 \u2014 Hidden Clutter", "text": "Declutter under one bed"}, {"cat": "Week 7 \u2014 Hidden Clutter", "text": "Declutter one nightstand"}, {"cat": "Week 7 \u2014 Hidden Clutter", "text": "Declutter one dresser"}, {"cat": "Week 7 \u2014 Hidden Clutter", "text": "Declutter one closet"}, {"cat": "Week 7 \u2014 Hidden Clutter", "text": "Declutter the linen closet"}, {"cat": "Week 7 \u2014 Hidden Clutter", "text": "Declutter the coat closet"}, {"cat": "Week 7 \u2014 Hidden Clutter", "text": "Declutter the laundry room"}, {"cat": "Week 7 \u2014 Hidden Clutter", "text": "Declutter the utility room"}, {"cat": "Week 7 \u2014 Hidden Clutter", "text": "Declutter one basement shelf"}, {"cat": "Week 7 \u2014 Hidden Clutter", "text": "Declutter one garage shelf"}, {"cat": "Week 7 \u2014 Hidden Clutter", "text": "Open and deal with ONE mystery box"}, {"cat": "Week 8 \u2014 Why Do We Own This?", "text": "Find 10 things unused for 2+ years"}, {"cat": "Week 8 \u2014 Why Do We Own This?", "text": "Find 10 things you forgot you owned"}, {"cat": "Week 8 \u2014 Why Do We Own This?", "text": "Find 10 duplicates"}, {"cat": "Week 8 \u2014 Why Do We Own This?", "text": "Find 10 'someone might need this' items"}, {"cat": "Week 8 \u2014 Why Do We Own This?", "text": "Find 5 things kept only because they were expensive"}, {"cat": "Week 8 \u2014 Why Do We Own This?", "text": "Find 5 things kept only because they were gifts"}, {"cat": "Week 8 \u2014 Why Do We Own This?", "text": "Find 5 things kept from an old hobby"}, {"cat": "Week 8 \u2014 Why Do We Own This?", "text": "Find 5 'someday' items"}, {"cat": "Week 8 \u2014 Why Do We Own This?", "text": "Ask 'Would I choose this again today?' about 10 items"}, {"cat": "ADHD Bonus Blitzes", "text": "Trash Blitz: find 20 pieces of trash"}, {"cat": "ADHD Bonus Blitzes", "text": "Get-Out Blitz: find 10 things that need to leave the house"}, {"cat": "ADHD Bonus Blitzes", "text": "Relocation Blitz: put 10 things back where they belong"}, {"cat": "ADHD Bonus Blitzes", "text": "Donation Blitz: fill one grocery bag"}, {"cat": "ADHD Bonus Blitzes", "text": "Floor Blitz: clear ONE square of floor"}, {"cat": "ADHD Bonus Blitzes", "text": "Box Blitz: open one mystery box"}, {"cat": "ADHD Bonus Blitzes", "text": "Door Blitz: declutter one cabinet or closet"}, {"cat": "ADHD Bonus Blitzes", "text": "Bottle Blitz: throw away 10 empty/expired products"}, {"cat": "ADHD Bonus Blitzes", "text": "Toy Blitz: find 10 toys that can leave"}, {"cat": "ADHD Bonus Blitzes", "text": "Clothing Blitz: find 10 pieces of clothing that can leave"}];
+const key='dream-house-declutter-v1';
+let state=JSON.parse(localStorage.getItem(key)||'{}');
+let currentMission=null; let currentTime=0;
+function save(){localStorage.setItem(key,JSON.stringify(state));render();}
+function toggle(i){state[i]=!state[i];save();}
+function render(){
+ let done=tasks.filter((_,i)=>state[i]).length,total=tasks.length;
+ document.getElementById('done').textContent=done;
+ document.getElementById('left').textContent=total-done;
+ document.getElementById('bags').textContent=Object.keys(state).filter(k=>state[k]&&tasks[k]?.text.toLowerCase().includes('bag')).length;
+ document.getElementById('bar').style.width=(done/total*100)+'%';
+ document.getElementById('pct').textContent=Math.round(done/total*100)+'% complete';
+ let weeks={};
+ tasks.forEach((t,i)=>(weeks[t.cat]??=[]).push([i,t]));
+ let out='';
+ for(const [cat,arr] of Object.entries(weeks)){
+   if(cat==='ADHD Bonus Blitzes') continue;
+   out += `<details><summary>${cat} <span class="small">(${arr.filter(([i])=>state[i]).length}/${arr.length})</span></summary>`;
+   for(const [i,t] of arr) out += `<label class="task"><input type="checkbox" ${state[i]?'checked':''} onchange="toggle(${i})"><span class="${state[i]?'done':''}">${t.text}</span></label>`;
+   out+='</details>';
+ }
+ document.getElementById('weeks').innerHTML=out;
+ let blitz=tasks.map((t,i)=>[i,t]).filter(([_,t])=>t.cat==='ADHD Bonus Blitzes');
+ document.getElementById('blitz').innerHTML=blitz.map(([i,t])=>`<label class="task"><input type="checkbox" ${state[i]?'checked':''} onchange="toggle(${i})"><span class="${state[i]?'done':''}">${t.text}</span></label>`).join('');
+}
+function randomMission(){
+ let choices=tasks.map((t,i)=>[i,t]).filter(([i])=>!state[i] && t.cat!=='ADHD Bonus Blitzes');
+ if(!choices.length) choices=tasks.map((t,i)=>[i,t]).filter(([i])=>!state[i]);
+ if(!choices.length){document.getElementById('mission').textContent='🎉 You finished everything!';currentMission=null;return;}
+ let [i,t]=choices[Math.floor(Math.random()*choices.length)]; currentMission=i;
+ document.getElementById('mission').textContent=t.text;
+}
+function markMission(){if(currentMission!==null){state[currentMission]=true;save();randomMission();}}
+function resetAll(){if(confirm('Reset every checkmark? Your progress will start over.')){state={};save();randomMission();}}
+render();pickTime(10);
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+}
+</script>
+</body></html>
